@@ -40,7 +40,13 @@ else
     PATTERN='s/^author //p'
 fi
 
-for file in $(git diff --name-only "$@")
+files=$(git diff --name-only "$@")
+status=$?
+if [[ $status -ne 0 ]]; then
+    exit "$status"
+fi
+
+for file in $files
 do
     test -n "$DEBUG" && echo "git blame $file"
     # $1 - since $2 - until
@@ -116,4 +122,6 @@ do
     printf "\033[00m\n"
 done
 
-test -n "$DEBUG" && sort -nr "$DEBUG"
+if test -n "$DEBUG"; then
+    sort -nr "$DEBUG"
+fi
