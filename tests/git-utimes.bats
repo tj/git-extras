@@ -8,7 +8,7 @@ setup_file() {
 }
 
 file_mtime() {
-	if date -j >/dev/null 2>&1; then
+	if date -j &>/dev/null; then
 		stat -f %m "$1"
 	else
 		stat -c %Y "$1"
