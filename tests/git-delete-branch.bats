@@ -32,4 +32,7 @@ setup() {
 	run git ls-remote --heads origin
 	assert_output -p "refs/heads/main"
 	refute_output -p "refs/heads/feat"
+
+	run git show-ref --verify --quiet refs/heads/feat
+	assert_failure
 }
