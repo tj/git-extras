@@ -2,7 +2,30 @@
 
 source "$BATS_TEST_DIRNAME/../vendor/bats-all/load.bash"
 
+test_util.reset_environment() {
+	local variable
+	while IFS= read -r variable; do
+		unset -v "$variable"
+	done < <(git rev-parse --local-env-vars)
+
+	while IFS= read -r variable; do
+		unset -v "$variable"
+	done < <(compgen -v GIT_CONFIG_KEY_)
+
+	while IFS= read -r variable; do
+		unset -v "$variable"
+	done < <(compgen -v GIT_CONFIG_VALUE_)
+
+	unset -v GIT_CEILING_DIRECTORIES
+	unset -v GIT_DISCOVERY_ACROSS_FILESYSTEM
+	unset -v GIT_NAMESPACE
+
+	export TMPDIR="$BATS_FILE_TMPDIR/tmp"
+	mkdir -p "$TMPDIR"
+}
+
 test_util.setup_file() {
+	test_util.reset_environment
 	cd "$BATS_FILE_TMPDIR"
 
 	export GIT_CONFIG_NOSYSTEM=1

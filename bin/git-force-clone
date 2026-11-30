@@ -76,8 +76,9 @@ main() {
 
       # Set default branch
       if [ -z "${branch:-}" ]; then
-        branch=$(LC_ALL=C git remote show origin | grep -oP '(?<=HEAD branch: )[^ ]+$')
-        git remote set-head origin "${branch}"
+        git remote set-head origin -a
+        branch=$(git symbolic-ref --short refs/remotes/origin/HEAD)
+        branch=${branch#origin/}
       else
         git remote set-head origin -a
       fi
