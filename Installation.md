@@ -100,9 +100,11 @@ git checkout $(git describe --tags $(git rev-list --tags --max-count=1))
 ```
 
 After that, execute the `install.cmd` in the command prompt. If you installed
-git as admin, you need to run this prompt as admin, too. Per default, it finds
-a `Git for Windows 2.x` if it's in the path (first path in `where git.exe` wins)
-or installed in the default location `%ProgramFiles%\Git`. The fallback is
+git as admin, you need to run this prompt as admin, too. Per default, it asks
+git where it lives (`git --exec-path`, two levels up) and installs into that
+architecture directory, so `mingw64`, `clangarm64` and `ucrt64` (Git for Windows
+2.56+) all work without further configuration. If git is not in the path, the
+default location `%ProgramFiles%\Git` is used, falling back to
 `C:\SCM\PortableGit`. If you didn't install git into one of these dirs, you have
 to supply the path for the install location, e.g. if git is installed
 in `c:\git`:
@@ -110,6 +112,8 @@ in `c:\git`:
 ```batch
 install.cmd "C:\git"
 ```
+
+The given directory may be the git root or the architecture directory inside it.
 
 Last, to use `git summary` and `git ignore-io`, you need to copy
 `column.exe` from a [msys2][1] installation from `folder-your-msys2-installed/usr/bin`

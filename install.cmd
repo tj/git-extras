@@ -24,6 +24,19 @@ chcp 850 > NUL
 :: not so sane default...
 SET PREFIX=C:\SCM\PortableGit\mingw64
 
+:: The architecture directory (mingw64, clangarm64, ucrt64, ...) is the one
+:: holding libexec\git-core; git --exec-path reports its location. Fall back
+:: to the legacy detection below when git cannot tell us.
+set EXECPATH=
+for /F "delims=" %%F in ('git --exec-path 2^>NUL') do if not defined EXECPATH set "EXECPATH=%%F"
+if not defined EXECPATH goto :legacydetect
+for %%F in ("%EXECPATH%\..\..") do set "GITPREFIX=%%~fF"
+if not exist "%GITPREFIX%\libexec\git-core\git.exe" goto :legacydetect
+for %%F in ("%GITPREFIX%") do set "GITARCH=%%~nxF"
+SET PREFIX=%GITPREFIX%
+goto :foundprefix
+
+:legacydetect
 :: find a git.exe in path and use that as a default dir
 where /Q git.exe
 if errorlevel 1 goto :defaultpath
@@ -71,20 +84,21 @@ if exist "%ProgramFiles%\Git" (
 
 :foundprefix
 :: overwrite with whatever the user supplied...
-IF NOT "%~1"=="" (
-    REM make it easier for the user to specify a prefix:
-    REM just supplying the git dir is enough...
-    if exist "%~1\mingw64" (
-        set PREFIX=%~1\mingw64
-    ) else if exist "%~1\clangarm64" (
-        set PREFIX=%~1\clangarm64
-    ) else (
-        echo Using git install path "%~1" as PREFIX, please make sure it's really a
-        echo path to the mingw64 or clangarm64 directory...
-        echo.
-        SET PREFIX=%~1
-    )
+IF NOT "%~1"=="" goto :userprefix
+goto :prefixready
+
+:userprefix
+:: just supplying the git dir, or any architecture directory below it, is enough.
+:: A root holding several architecture directories resolves to the one git reports.
+for %%G in ("%~1") do set "USERDIR=%%~fG"
+if exist "%USERDIR%\libexec\git-core" (
+    set PREFIX=%USERDIR%
+    goto :prefixready
 )
+call :pickarch "%USERDIR%"
+goto :prefixready
+
+:prefixready
 :: remove a trailing slash, but only after removing quotes...
 set PREFIX=!PREFIX:"=!
 IF %PREFIX:~-1%==\ SET PREFIX=%PREFIX:~0,-1%
@@ -94,14 +108,19 @@ for %%H in ("%PREFIX%") do set GIT_INSTALL_DIR=%%~dpH
 set GIT_INSTALL_DIR=!GIT_INSTALL_DIR:"=!
 IF %GIT_INSTALL_DIR:~-1%==\ SET GIT_INSTALL_DIR=%GIT_INSTALL_DIR:~0,-1%
 
-if not exist "%GIT_INSTALL_DIR%\mingw64" (
-    if not exist "%GIT_INSTALL_DIR%\clangarm64" (
-        echo No mingw64 or clangarm64 folder found in %GIT_INSTALL_DIR%.
-        echo.
-        echo Please supply a proper "Git for Windows 2.x" install path:
-        echo "install.cmd c:\[git-install-path]"
-        set ERROR=1
-        goto :exit
+:: an architecture directory always carries libexec\git-core
+:: (accepts the old <GitRoot>\mingw64 style prefixes as well)
+if not exist "%PREFIX%\libexec\git-core" (
+    if not exist "%GIT_INSTALL_DIR%\mingw64" (
+        if not exist "%GIT_INSTALL_DIR%\clangarm64" (
+            echo No libexec folder found in %PREFIX%.
+            echo.
+            echo Please supply a proper "Git for Windows" install path, either the
+            echo git root or the architecture directory below it:
+            echo "install.cmd c:\[git-install-path]"
+            set ERROR=1
+            goto :exit
+        )
     )
 )
 
@@ -187,3 +206,24 @@ if not exist "%GIT_INSTALL_DIR%\usr\bin\column.exe" (
 @endlocal enabledelayedexpansion
 @endlocal
 @exit /b %ERROR%
+
+:pickarch
+:: %1 is a git root: prefer the architecture directory git reports, then the legacy names.
+set "ROOT=%~1"
+if defined GITARCH if exist "%ROOT%\%GITARCH%\libexec\git-core" (
+    SET PREFIX=%ROOT%\%GITARCH%
+    goto :eof
+)
+if exist "%ROOT%\mingw64" (
+    SET PREFIX=%ROOT%\mingw64
+    goto :eof
+)
+if exist "%ROOT%\clangarm64" (
+    SET PREFIX=%ROOT%\clangarm64
+    goto :eof
+)
+echo Using git install path "%ROOT%" as PREFIX, please make sure it's really a
+echo path to the git architecture directory, the one holding libexec and bin...
+echo.
+SET PREFIX=%ROOT%
+goto :eof
