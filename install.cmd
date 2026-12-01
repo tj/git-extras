@@ -203,9 +203,10 @@ if not exist "%GIT_INSTALL_DIR%\usr\bin\column.exe" (
 
 :exit
 @chcp %CP% > NUL
-@endlocal enabledelayedexpansion
-@endlocal
-@exit /b %ERROR%
+:: read before endlocal discards it, otherwise the error path exits 0
+@endlocal enabledelayedexpansion & set "_RC=%ERROR%"
+@endlocal & set "_RC=%_RC%"
+@exit /b %_RC%
 
 :pickarch
 :: %1 is a git root: prefer the architecture directory git reports, then the legacy names.
