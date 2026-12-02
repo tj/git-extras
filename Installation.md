@@ -103,9 +103,10 @@ After that, execute the `install.cmd` in the command prompt. If you installed
 git as admin, you need to run this prompt as admin, too. Per default, it asks
 git where it lives (`git --exec-path`, two levels up) and installs into that
 architecture directory, so `mingw64`, `clangarm64` and `ucrt64` (Git for Windows
-2.56+) all work without further configuration. If git is not in the path, the
-default location `%ProgramFiles%\Git` is used, falling back to
-`C:\SCM\PortableGit`. If you didn't install git into one of these dirs, you have
+2.56+) work when git is in the path. Otherwise, the legacy defaults only support
+`%ProgramFiles%\Git\mingw64`, `%ProgramFiles%\Git\clangarm64`, or
+`C:\SCM\PortableGit\mingw64`; for `ucrt64`, supply its architecture directory
+explicitly. If you didn't install git into one of these dirs, you have
 to supply the path for the install location, e.g. if git is installed
 in `c:\git`:
 
