@@ -109,19 +109,14 @@ set GIT_INSTALL_DIR=!GIT_INSTALL_DIR:"=!
 IF %GIT_INSTALL_DIR:~-1%==\ SET GIT_INSTALL_DIR=%GIT_INSTALL_DIR:~0,-1%
 
 :: an architecture directory always carries libexec\git-core
-:: (accepts the old <GitRoot>\mingw64 style prefixes as well)
 if not exist "%PREFIX%\libexec\git-core" (
-    if not exist "%GIT_INSTALL_DIR%\mingw64" (
-        if not exist "%GIT_INSTALL_DIR%\clangarm64" (
-            echo No libexec folder found in %PREFIX%.
-            echo.
-            echo Please supply a proper "Git for Windows" install path, either the
-            echo git root or the architecture directory below it:
-            echo "install.cmd c:\[git-install-path]"
-            set ERROR=1
-            goto :exit
-        )
-    )
+    echo No libexec folder found in %PREFIX%.
+    echo.
+    echo Please supply a proper "Git for Windows" install path, either the
+    echo git root or the architecture directory below it:
+    echo "install.cmd c:\[git-install-path]"
+    set ERROR=1
+    goto :exit
 )
 
 echo Installing to %PREFIX%
@@ -215,13 +210,17 @@ if defined GITARCH if exist "%ROOT%\%GITARCH%\libexec\git-core" (
     SET PREFIX=%ROOT%\%GITARCH%
     goto :eof
 )
-if exist "%ROOT%\mingw64" (
+if exist "%ROOT%\mingw64\libexec\git-core" (
     SET PREFIX=%ROOT%\mingw64
     goto :eof
 )
-if exist "%ROOT%\clangarm64" (
+if exist "%ROOT%\clangarm64\libexec\git-core" (
     SET PREFIX=%ROOT%\clangarm64
     goto :eof
+)
+for /D %%G in ("%ROOT%\*") do if exist "%%~fG\libexec\git-core\git.exe" (
+   set "PREFIX=%%~fG"
+   goto :eof
 )
 echo Using git install path "%ROOT%" as PREFIX, please make sure it's really a
 echo path to the git architecture directory, the one holding libexec and bin...
