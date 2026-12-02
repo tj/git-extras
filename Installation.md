@@ -99,16 +99,11 @@ git clone https://github.com/tj/git-extras.git
 git checkout $(git describe --tags $(git rev-list --tags --max-count=1))
 ```
 
-After that, execute the `install.cmd` in the command prompt. If you installed
-git as admin, you need to run this prompt as admin, too. Per default, it asks
-git where it lives (`git --exec-path`, two levels up) and installs into that
-architecture directory, so `mingw64`, `clangarm64` and `ucrt64` (Git for Windows
-2.56+) work when git is in the path. Otherwise, the legacy defaults only support
-`%ProgramFiles%\Git\mingw64`, `%ProgramFiles%\Git\clangarm64`, or
-`C:\SCM\PortableGit\mingw64`; for `ucrt64`, supply its architecture directory
-explicitly. If you didn't install git into one of these dirs, you have
-to supply the path for the install location, e.g. if git is installed
-in `c:\git`:
+After that, execute the `install.cmd` in the command prompt. If you installed git as admin, you need to run this prompt as admin, too. Per default, it asks git where it lives (`git --exec-path`, two levels up) and installs into that architecture directory, so `mingw64`, `clangarm64` and `ucrt64` (Git for Windows 2.56+) work when git is in the path.
+
+Otherwise, the legacy defaults only support `%ProgramFiles%\Git\mingw64`, `%ProgramFiles%\Git\clangarm64`, or `C:\SCM\PortableGit\mingw64`; for `ucrt64`, supply its architecture directory explicitly, e.g. `install.cmd "C:\SCM\PortableGit\ucrt64"`: the fallback only recognises the fixed directory name `mingw64`, while an explicit directory is validated by its `libexec\git-core` folder rather than by its name or by `PATH`, so the same command works for both old (`mingw64`) and new (`ucrt64`) portable releases.
+
+If you didn't install git into one of these dirs, you have to supply the path for the install location, e.g. if git is installed in `c:\git`:
 
 ```batch
 install.cmd "C:\git"
