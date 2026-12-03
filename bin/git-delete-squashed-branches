@@ -15,7 +15,15 @@ else
   git checkout "$targetBranch"
 fi
 
+defaultBranch=$(git_extra_default_branch)
+
 git for-each-ref refs/heads/ "--format=%(refname:short)" | while read -r branch; do
+    case "$branch" in
+        "$targetBranch"|"$defaultBranch"|main|master|trunk|svn)
+            continue
+            ;;
+    esac
+
     mergeBase=$(git merge-base "$targetBranch" "$branch")
 
     if [[ $(git cherry "$targetBranch" "$(git commit-tree "$(git rev-parse "$branch^{tree}")" -p "$mergeBase" -m _)") == "-"* ]]; then
