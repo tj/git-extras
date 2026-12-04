@@ -51,3 +51,15 @@ setup() {
 	assert_output 'file'
 	[ ! -e copy ]
 }
+
+@test "copying a file whose name looks like a pattern ignores other edited files" {
+	printf '%s\n' 'a' > 'fil?'
+	git add 'fil?'
+	git commit -m "Add fil?"
+	printf '%s\n' 'edited' >> file
+	run git cp 'fil?' copy
+	assert_success
+
+	run cat copy
+	assert_output 'a'
+}
