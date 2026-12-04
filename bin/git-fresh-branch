@@ -10,7 +10,7 @@ clean()
 {
     git symbolic-ref HEAD "refs/heads/$branch"
     rm .git/index
-    git clean -fdx
+    git clean -fd
 }
 
 if [ -n "$changes" ]; then
