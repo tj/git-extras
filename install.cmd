@@ -198,9 +198,8 @@ if not exist "%GIT_INSTALL_DIR%\usr\bin\column.exe" (
 
 :exit
 @chcp %CP% > NUL
-:: %ERROR% is expanded before endlocal runs; `call exit /b` keeps the status
-:: without leaking a helper variable into the caller under `call install.cmd`
-@endlocal & call exit /b %ERROR%
+:: Expand %ERROR% before endlocal discards the local error status.
+@endlocal & exit /b %ERROR%
 
 :pickarch
 :: %1 is a git root: prefer the architecture directory git reports, then the legacy names.
