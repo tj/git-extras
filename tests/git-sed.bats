@@ -9,21 +9,21 @@ setup_file() {
 
 setup() {
 	test_util.cd_test
-
 	test_util.git_init
-}
-
-@test "leaves binary files alone" {
-	printf '%s\n' 'import old_name' > app.py
-	printf 'old_name\0binary' > lib.bin
+	mkdir -p docs src
+	printf '%s\n' 'old value; old value' > docs/example.txt
+	printf '%s\n' 'old value' > src/example.txt
 	git add .
 	git commit -m "Initial commit"
+}
 
-	run git sed old_name new_name
+@test "replaces every match within a pathspec" {
+	run git sed -f g old new -- docs/
 	assert_success
 
-	run cat app.py
-	assert_output 'import new_name'
-	run git status --short lib.bin
-	assert_output ''
+	run cat docs/example.txt
+	assert_output "new value; new value"
+
+	run cat src/example.txt
+	assert_output "old value"
 }

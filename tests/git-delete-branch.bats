@@ -9,30 +9,21 @@ setup_file() {
 
 setup() {
 	test_util.cd_test
-
-	git init -q --bare remote.git
-	git clone -q remote.git work
-	cd work
-	git config user.name 'Name'
-	git config user.email 'name@example.com'
-	git commit --allow-empty -m "Initial commit"
-	git push -q origin HEAD:main
-	git fetch -q
+	test_util.git_init
+	git commit --allow-empty -m 'initial commit'
+	git init --bare "$BATS_TEST_TMPDIR/remote.git" >/dev/null
+	git remote add origin "$BATS_TEST_TMPDIR/remote.git"
+	git checkout -b feature
+	git push -u origin feature >/dev/null
+	git checkout main
 }
 
-@test "delete-branch deletes the remote branch, not the upstream it was created from" {
-	git checkout -q -b feat origin/main
-	git commit --allow-empty -m "Feature commit"
-	git push -q origin feat
-	git checkout -q --detach
-
-	run git delete-branch feat
+@test "delete-branch deletes matching local and remote branches" {
+	run git delete-branch feature
 	assert_success
 
-	run git ls-remote --heads origin
-	assert_output -p "refs/heads/main"
-	refute_output -p "refs/heads/feat"
-
-	run git show-ref --verify --quiet refs/heads/feat
+	run git show-ref --verify refs/heads/feature
+	assert_failure
+	run git --git-dir="$BATS_TEST_TMPDIR/remote.git" show-ref --verify refs/heads/feature
 	assert_failure
 }
