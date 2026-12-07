@@ -42,6 +42,15 @@ else
       echo 1>&2 "$DESTINATION_FILENAME is not a file path."
       exit 80
     fi
+
+    # The copy is made with commits, which would take in anything staged
+    # and any unsaved edit of the source file.
+    if ! git diff --cached --quiet || ! git diff --quiet -- ":(literal)$CURRENT_FILENAME"; then
+        echo 1>&2 "You have staged changes or changes to $CURRENT_FILENAME."
+        echo 1>&2 "Commit or stash them first."
+        exit 50
+    fi
+
     if [[ "$DESTINATION_FILENAME" == */* ]]; then
       DESTINATION_DIR="${DESTINATION_FILENAME%/*}"
       if ! mkdir -p "$DESTINATION_DIR"; then
