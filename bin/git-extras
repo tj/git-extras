@@ -30,7 +30,9 @@ updateForWindows() {
 	&& ./install.cmd "$prefix" \
 	&& cd "$orig" \
 	&& echo "... updated git-extras $VERSION -> $(git extras --version)"
+  local status=$?
   rm -rf /tmp/git-extras &> /dev/null
+  return "$status"
 }
 
 case "$1" in
