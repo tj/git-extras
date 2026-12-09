@@ -16,7 +16,8 @@ setup() {
 	mkdir -p "$HOME" "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME"
 	test_util.git_init
 	printf '%s\n' tracked > tracked.txt
-	git add tracked.txt
+	printf '%s\n' '.env' > .gitignore
+	git add tracked.txt .gitignore
 	git commit -m 'Initial commit'
 }
 
@@ -40,4 +41,15 @@ setup() {
 	assert_output main
 	run cat tracked.txt
 	assert_output work
+}
+
+@test "keeps ignored files" {
+	printf '%s\n' 'SECRET=1' > .env
+
+	run git fresh-branch docs
+	assert_success
+
+	assert [ ! -e tracked.txt ]
+	run cat .env
+	assert_output 'SECRET=1'
 }
