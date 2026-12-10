@@ -17,7 +17,7 @@ usage() {
 # get dates for the given <commit>
 #
 dates() {
-  eval "git log $args_to_git_log --pretty='format: %ad' --date=short -- \"$1\""
+  git log "${args_to_git_log[@]}" --pretty='format: %ad' --date=short -- "$1"
 }
 
 # tput, being quiet about unknown capabilities
@@ -159,7 +159,7 @@ while [ "${#}" -ge 1 ] ; do
       ;;
     --)
       shift
-      args_to_git_log=$(printf " %q" "${@:1}")
+      args_to_git_log=("${@:1}")
       break
       ;;
     --*)
@@ -183,9 +183,6 @@ if [ -z "${above##*[!0-9]*}" ] ; then
   exit 1
 fi
 
-# remove empty quotes that appear when there are no arguments
-args_to_git_log="${args_to_git_log#\ \'\'}"
-export args_to_git_log
 
 # [path ...]
 
