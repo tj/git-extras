@@ -200,18 +200,18 @@ else
     UNTIL=${UNTIL:=today}
 fi
 
-GIT_LOG_COMMAND="git --no-pager log \
+GIT_LOG_COMMAND=(git --no-pager log
     --no-merges
-    --since \"$SINCE\"
-    --until \"$UNTIL\"
-    --author=\"$AUTHOR\"
+    --since "$SINCE"
+    --until "$UNTIL"
+    --author="$AUTHOR"
     --abbrev-commit
     --oneline
     --color=$COLOR
-    --pretty=format:'$GIT_PRETTY_FORMAT'
-    --date='$GIT_DATE_FORMAT'"
+    --pretty=format:"$GIT_PRETTY_FORMAT"
+    --date="$GIT_DATE_FORMAT")
 if [[ -n "$MAX_COMMIT_NUM" ]]; then
-    GIT_LOG_COMMAND="$GIT_LOG_COMMAND --max-count=$MAX_COMMIT_NUM"
+    GIT_LOG_COMMAND+=("--max-count=$MAX_COMMIT_NUM")
 fi
 
 git_output() {
@@ -219,8 +219,7 @@ git_output() {
         local branches
         branches=$(git branch --sort=-committerdate | awk '{print substr($0, 3)}')
         for branch in $branches; do
-            # shellcheck disable=SC2086
-            if output=$(eval $GIT_LOG_COMMAND "$branch"); then
+            if output=$("${GIT_LOG_COMMAND[@]}" "$branch"); then
                 if [[ -n "$output" ]] ;  then
                     echo "${GREEN}${branch}${NORMAL}"
                     echo "$output"
@@ -230,8 +229,7 @@ git_output() {
             # TODO optimize:return if the latest commit of a branch is earlier than the 'since' day
         done
     else
-        # shellcheck disable=SC2086
-        eval $GIT_LOG_COMMAND --all
+        "${GIT_LOG_COMMAND[@]}" --all
     fi
 }
 

@@ -31,3 +31,13 @@ setup() {
 	assert_success
 	assert_output --partial $'new\nline.txt'
 }
+
+@test "does not execute code from file names" {
+	printf '%s\n' 'a' > 'a";touch${IFS}effort_pwned;#'
+	git add .
+	git commit -m "Add file with quoting in name"
+	run git effort
+	assert_success
+	assert_not_exists effort_pwned
+	assert_output --partial 'a";touch${IFS}effort_pwned;#'
+}
