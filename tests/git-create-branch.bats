@@ -27,3 +27,15 @@ setup() {
 	run git --git-dir="$BATS_TEST_TMPDIR/remote.git" rev-parse --verify refs/heads/feature
 	assert_success
 }
+
+@test "create-branch with an invalid start point does not publish the current HEAD" {
+	run git create-branch --remote origin --from origin/missing feature
+	assert_failure
+
+	run git branch --show-current
+	assert_output main
+	run git show-ref --verify --quiet refs/heads/feature
+	assert_failure
+	run git --git-dir="$BATS_TEST_TMPDIR/remote.git" show-ref --verify --quiet refs/heads/feature
+	assert_failure
+}
