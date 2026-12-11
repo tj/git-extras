@@ -7,7 +7,7 @@ git-rename-tag(1) -- Rename a tag
 
 ## DESCRIPTION
 
-  Rename a tag (locally and remotely)
+  Rename a tag locally and on `origin`. The old tag is kept if the new tag cannot be created or pushed.
 
 ## OPTIONS
 
@@ -29,13 +29,13 @@ git-rename-tag(1) -- Rename a tag
     $ git tag
     test
     $ git rename-tag test test2
-    Deleted tag 'test' (was 1111111)
     Total 0 (delta 0), reused 0 (delta 0)
     To git@myserver.com:myuser/myrepository.git
      * [new tag]         test2 -> test2
     remote: warning: Deleting a non-existent ref.
     To git@myserver.com:myuser/myrepository.git
-     - [deleted]         refs/tag/test
+     - [deleted]         refs/tags/test
+    Deleted tag 'test' (was 1111111)
     $ git tag
     test2
 
