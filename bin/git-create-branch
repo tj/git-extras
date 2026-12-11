@@ -51,13 +51,13 @@ then
 	if [ $REMOTE_EXIT -eq 0 ]
 	then
 		if [[ -n $START_POINT ]]; then
-			git fetch "$REMOTE"
-			git checkout --track -b "$BRANCH" "$START_POINT"
-			git push "$REMOTE" "HEAD:refs/heads/$BRANCH"
+			git fetch "$REMOTE" &&
+				git checkout --track -b "$BRANCH" "$START_POINT" &&
+				git push "$REMOTE" "HEAD:refs/heads/$BRANCH"
 		else
-			git push "$REMOTE" "HEAD:refs/heads/$BRANCH"
-			git fetch "$REMOTE"
-			git checkout --track -b "$BRANCH" "$REMOTE/$BRANCH"
+			git push "$REMOTE" "HEAD:refs/heads/$BRANCH" &&
+				git fetch "$REMOTE" &&
+				git checkout --track -b "$BRANCH" "$REMOTE/$BRANCH"
 		fi
 		exit $?
 	else

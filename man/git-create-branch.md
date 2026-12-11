@@ -8,6 +8,7 @@ git-create-branch(1) -- Create branches
 ## DESCRIPTION
 
 Creates local branch named &lt;branchname&gt; and optionally sets up a remote tracking branch.
+When `--remote` and `--from` are used together, the local branch must be created at the requested start point before it is published.
 
 ## OPTIONS
 
