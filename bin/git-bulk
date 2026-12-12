@@ -12,11 +12,15 @@ quiet=false
 no_follow_symlinks=false
 no_follow_hidden=false
 
+# spacing and separator settings (with git config defaults)
+spacing=$(git config --bool git-extras.bulk.spacing 2>/dev/null || echo false)
+separator=$(git config git-extras.bulk.separator 2>/dev/null || echo "")
+
 #
 # print usage message
 #
 usage() {
-  echo 1>&2 "usage: git bulk [--no-follow-symlinks] [--no-follow-hidden] [-q|--quiet] [-g] ([-a]|[-w <ws-name>]) <git command>"
+  echo 1>&2 "usage: git bulk [--no-follow-symlinks] [--no-follow-hidden] [-s|--spacing] [-d|--divider] [--separator[=<style>]] [-q|--quiet] [-g] ([-a]|[-w <ws-name>]) <git command>"
   echo 1>&2 "       git bulk --addworkspace <ws-name> <ws-root-directory> (--from <URL or file>)"
   echo 1>&2 "       git bulk --removeworkspace <ws-name>"
   echo 1>&2 "       git bulk --addcurrent <ws-name>"
@@ -70,9 +74,56 @@ purge() { git config --global --remove-section bulkworkspaces; }
 # list all current workspace locations defined
 listall() { git config --global --get-regexp bulkworkspaces; }
 
+# repeat a single character N times portably (handles multibyte and special chars)
+repeat_char() {
+  local count="$2" out="" chunk="$1"
+  while [ "$count" -gt 0 ]; do
+    if [ $((count & 1)) -eq 1 ]; then
+      out+="$chunk"
+    fi
+    count=$((count >> 1))
+    if [ "$count" -gt 0 ]; then
+      chunk+="$chunk"
+    fi
+  done
+  printf '%s\n' "$out"
+}
+
+# print divider rule or custom separator
+print_separator() {
+  if [ -z "$separator" ] || [ "$separator" = "false" ] || [ "$separator" = "none" ]; then
+    return
+  fi
+
+  local width
+  width=$(tput cols 2>/dev/null)
+  [[ "$width" =~ ^[0-9]+$ ]] && [ "$width" -gt 0 ] || width="${COLUMNS:-80}"
+  [[ "$width" =~ ^[0-9]+$ ]] && [ "$width" -gt 0 ] || width=80
+
+  case "$separator" in
+    true|line|dash)
+      repeat_char '-' "$width" >&2
+      ;;
+    double)
+      repeat_char '=' "$width" >&2
+      ;;
+    star)
+      repeat_char '*' "$width" >&2
+      ;;
+    *)
+      if [ "${#separator}" -eq 1 ]; then
+        repeat_char "$separator" "$width" >&2
+      else
+        printf '%s\n' "$separator" >&2
+      fi
+      ;;
+  esac
+}
+
 # guarded execution of a git command in one specific repository
 guardedExecution () {
   if [ "${quiet?}" != "true" ] || $guardedmode; then
+    print_separator
     echo 1>&2 "${bldred}->${reset} executing ${inverse}git $gitcommand${reset} in repository ${leadingpath%/*}/${bldred}${curdir##*/}${reset}"
   fi
 
@@ -84,6 +135,12 @@ guardedExecution () {
     fi
   else
     git "$@"
+  fi
+
+  if [ "$spacing" = true ]; then
+    if [ "${quiet?}" != "true" ] || $guardedmode; then
+      echo 1>&2
+    fi
   fi
 }
 
@@ -141,10 +198,10 @@ wsnameToCurrent () {
 
 # helper to check number of arguments.
 allowedargcount () {
-	if [ "$paramcount" -ne "${1:-0}"  ] && [ "$paramcount" -ne "${2:-0}" ]; then
-		echo 1>&2 "error: wrong number of arguments" && usage;
-		exit 1;
-	fi
+  if [ "$paramcount" -ne "${1:-0}"  ] && [ "$paramcount" -ne "${2:-0}" ]; then
+    echo 1>&2 "error: wrong number of arguments" && usage;
+    exit 1;
+  fi
 }
 
 # execute the bulk operation
@@ -190,7 +247,25 @@ if [[ $paramcount -le 0 ]]; then usage; fi
 # parse command parameters
 while [ "${#}" -ge 1 ] ; do
   case "$1" in
-		--quiet|-q) quiet='true' ;;
+    --quiet|-q) quiet='true' ;;
+    -s|--spacing)
+      spacing=true ;;
+    --no-spacing)
+      spacing=false ;;
+    -d|--divider)
+      separator="line" ;;
+    --separator=*)
+      separator="${1#*=}" ;;
+    --separator)
+      if [[ -n "$2" && "$2" =~ ^(line|double|dash|star|[=~_#*-]+)$ ]]; then
+        separator="$2"
+        shift
+      else
+        separator="line"
+      fi
+      ;;
+    --no-separator)
+      separator="" ;;
     --listall|--purge)
       butilcommand="${1:2}" && break ;;
     --removeworkspace|--addcurrent|--addworkspace)

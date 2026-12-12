@@ -3,7 +3,7 @@ git-bulk(1) -- Run git commands on multiple repositories
 
 ## SYNOPSIS
 
-    git bulk [-q|--quiet] [-g] [--no-follow-symlinks] [--no-follow-hidden] ([-a]|[-w WS-NAME]) GIT-COMMAND
+    git bulk [--no-follow-symlinks] [--no-follow-hidden] [-s|--spacing] [--no-spacing] [-d|--divider] [--separator[=STYLE]] [--no-separator] [-q|--quiet] [-g] ([-a]|[-w WS-NAME]) GIT-COMMAND
     git bulk --addworkspace WS-NAME WS-ROOT-DIRECTORY (--from URL-OR-FILE)
     git bulk --removeworkspace WS-NAME
     git bulk --addcurrent WS-NAME
@@ -35,6 +35,26 @@ git bulk adds convenient support for operations that you want to execute on mult
   --no-follow-hidden
 
   Do not traverse hidden (dotted) directories under the workspace when searching for git repositories.
+
+  -s, --spacing
+
+  Insert a blank line after each repository's output. Ignored when `-q`/`--quiet` is enabled unless `-g` is also specified. Can be enabled by default via `git config --global git-extras.bulk.spacing true`.
+
+  --no-spacing
+
+  Disable the blank line after each repository's output, overriding `git-extras.bulk.spacing`.
+
+  -d, --divider
+
+  Print a full-width `-` divider rule before each repository header. Equivalent to `--separator=line`.
+
+  --separator[=STYLE]
+
+  Print a separator line before each repository header. `STYLE` may be `line` (or `dash`/`true`) for `-`, `double` for `=`, `star` for `*`, a single character repeated across the terminal width, a custom string, or `none`/`false` to disable. Defaults to `line` when `STYLE` is omitted. Ignored when `-q`/`--quiet` is enabled unless `-g` is also specified. Can be configured by default via `git config --global git-extras.bulk.separator <style>`.
+
+  --no-separator
+
+  Disable the separator line before each repository header, overriding `git-extras.bulk.separator`.
 
   -w WS-NAME
 
@@ -108,6 +128,24 @@ git bulk adds convenient support for operations that you want to execute on mult
 
     $ git bulk -g fetch
 
+    Run a git command with a divider line and blank spacing between repositories:
+
+    $ git bulk -s -d status
+
+    Use a double-line or custom separator style:
+
+    $ git bulk --separator=double status
+    $ git bulk --separator="=== REPO ===" status
+
+    Set default spacing and separator formatting in git config:
+
+    $ git config --global git-extras.bulk.spacing true
+    $ git config --global git-extras.bulk.separator line
+
+    Override configured formatting defaults for a single run:
+
+    $ git bulk --no-spacing --no-separator status
+
     Remove a registered workspace:
 
     $ git bulk --removeworkspace personal
@@ -118,7 +156,7 @@ git bulk adds convenient support for operations that you want to execute on mult
 
 ## FILES
 
-- `.gitconfig`: Store the `git bulk` registered workspaces under the `bulkworkspaces` key.
+- `.gitconfig`: Store the `git bulk` registered workspaces under the `bulkworkspaces` key, and optional output formatting defaults under `git-extras.bulk.spacing` and `git-extras.bulk.separator`.
 
 ## AUTHOR
 

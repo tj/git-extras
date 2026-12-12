@@ -20,6 +20,22 @@ setup() {
 	assert_success
 }
 
+teardown() {
+	git config --global --unset-all git-extras.bulk.spacing 2>/dev/null || true
+	git config --global --unset-all git-extras.bulk.separator 2>/dev/null || true
+}
+
+expected_rule() {
+	local ch="$1" width out="" i
+	width=$(tput cols 2>/dev/null)
+	[[ "$width" =~ ^[0-9]+$ ]] && [ "$width" -gt 0 ] || width="${COLUMNS:-80}"
+	[[ "$width" =~ ^[0-9]+$ ]] && [ "$width" -gt 0 ] || width=80
+	for ((i = 0; i < width; i++)); do
+		out+="$ch"
+	done
+	printf '%s' "$out"
+}
+
 @test "bulk runs a git command in every repository in a workspace" {
 	run git bulk --quiet -w local config test.bulk-marker applied
 	assert_success
@@ -40,4 +56,110 @@ setup() {
 	run git bulk --listall
 	assert_failure
 	assert_output ''
+}
+
+@test "bulk -s/--spacing adds blank line after repo output and --no-spacing disables it" {
+	run git bulk -w local -s rev-parse --is-inside-work-tree
+	assert_success
+	[[ "$output" == *$'\ntrue\n\n'* ]]
+
+	run git bulk -w local --spacing rev-parse --is-inside-work-tree
+	assert_success
+	[[ "$output" == *$'\ntrue\n\n'* ]]
+
+	run git bulk -w local -s --no-spacing rev-parse --is-inside-work-tree
+	assert_success
+	[[ "$output" != *$'\n\n'* ]]
+}
+
+@test "bulk -d/--divider prints a full-width dash rule before each repository header" {
+	local expected
+	expected=$(expected_rule '-')
+
+	run git bulk -w local -d rev-parse --is-inside-work-tree
+	assert_success
+	assert_line "$expected"
+
+	run git bulk -w local --divider rev-parse --is-inside-work-tree
+	assert_success
+	assert_line "$expected"
+}
+
+@test "bulk --separator supports built-in, single-char, multibyte, custom, and disabled styles" {
+	run git bulk -w local --separator=line rev-parse --is-inside-work-tree
+	assert_success
+	assert_line "$(expected_rule '-')"
+
+	run git bulk -w local --separator=dash rev-parse --is-inside-work-tree
+	assert_success
+	assert_line "$(expected_rule '-')"
+
+	run git bulk -w local --separator=double rev-parse --is-inside-work-tree
+	assert_success
+	assert_line "$(expected_rule '=')"
+
+	run git bulk -w local --separator=star rev-parse --is-inside-work-tree
+	assert_success
+	assert_line "$(expected_rule '*')"
+
+	run git bulk -w local --separator=# rev-parse --is-inside-work-tree
+	assert_success
+	assert_line "$(expected_rule '#')"
+
+	run git bulk -w local --separator=─ rev-parse --is-inside-work-tree
+	assert_success
+	assert_line "$(expected_rule '─')"
+
+	run git bulk -w local '--separator==== REPO ===' rev-parse --is-inside-work-tree
+	assert_success
+	assert_line "=== REPO ==="
+
+	run git bulk -w local --separator=double --separator=none rev-parse --is-inside-work-tree
+	assert_success
+	refute_line "$(expected_rule '=')"
+
+	run git bulk -w local --separator=double --no-separator rev-parse --is-inside-work-tree
+	assert_success
+	refute_line "$(expected_rule '=')"
+}
+
+@test "bulk --separator without a style argument does not consume the git command" {
+	run git bulk -w local --separator rev-parse --is-inside-work-tree
+	assert_success
+	assert_line "$(expected_rule '-')"
+	assert_line "true"
+
+	run git bulk --separator -w local rev-parse --is-inside-work-tree
+	assert_success
+	assert_line "$(expected_rule '-')"
+	assert_line "true"
+
+	run git bulk -w local --separator double rev-parse --is-inside-work-tree
+	assert_success
+	assert_line "$(expected_rule '=')"
+	assert_line "true"
+}
+
+@test "bulk reads git-extras.bulk.spacing and git-extras.bulk.separator config defaults" {
+	git config --global git-extras.bulk.spacing true
+	git config --global git-extras.bulk.separator double
+
+	run git bulk -w local rev-parse --is-inside-work-tree
+	assert_success
+	assert_line "$(expected_rule '=')"
+	[[ "$output" == *$'\ntrue\n\n'* ]]
+
+	run git bulk -w local --no-spacing --no-separator rev-parse --is-inside-work-tree
+	assert_success
+	refute_line "$(expected_rule '=')"
+	[[ "$output" != *$'\n\n'* ]]
+}
+
+@test "bulk -q/--quiet suppresses separator and spacing output" {
+	run git bulk -w local -q -s -d rev-parse --is-inside-work-tree
+	assert_success
+	refute_line "$(expected_rule '-')"
+	refute_line --partial 'executing'
+	[[ "$output" != *$'\n\n'* ]]
+	assert_output $'Selected single workspace mode in workspace: local\nCore command "rev-parse" accepted.\ntrue\ntrue'
 }
