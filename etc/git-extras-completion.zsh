@@ -144,6 +144,11 @@ _git-bulk() {
         '-g[Ask the user for confirmation on every execution (guarded mode).]' \
         '-w[Run the git command on the specified workspace.]:workspace-name:__gitex_workspace_names' \
         '-q[Suppress bulk output about current execution (quiet mode).]' \
+        '(-s --spacing)'{-s,--spacing}'[Insert a blank line after each repository output.]' \
+        '--no-spacing[Disable blank-line spacing after each repository output.]' \
+        '(-d --divider)'{-d,--divider}'[Print a full-width divider rule before each repository header.]' \
+        '--separator=-[Print a separator line before each repository header.]::style:(line dash double star none)' \
+        '--no-separator[Disable the separator line before each repository header.]' \
         '--no-follow-symlinks[Do not traverse symbolic links when searching for git repositories.]' \
         '--no-follow-hidden[Do not traverse hidden directories when searching for git repositories.]' \
         '--addworkspace[Register a workspace for bulk operations.]' \

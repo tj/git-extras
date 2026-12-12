@@ -275,7 +275,7 @@ $ git effort bin/* lib/*
   * use the "guarded mode" to check on each execution
 
 ```bash
-usage: git bulk [-g] ([-a]|[-w <ws-name>]) <git command>
+usage: git bulk [--no-follow-symlinks] [--no-follow-hidden] [-s|--spacing] [-d|--divider] [--separator[=<style>]] [-q|--quiet] [-g] ([-a]|[-w <ws-name>]) <git command>
        git bulk --addworkspace <ws-name> <ws-root-directory> (--from <URL or file>)
        git bulk --removeworkspace <ws-name>
        git bulk --addcurrent <ws-name>
@@ -350,6 +350,22 @@ $ git bulk -a fetch
 
 ```bash
 $ git bulk -g fetch
+```
+
+  Add blank-line spacing and a divider or custom separator between repositories:
+
+```bash
+$ git bulk -s -d status
+$ git bulk --separator=double status
+$ git bulk --separator="=== REPO ===" status
+```
+
+  Set default formatting in git config (`git-extras.bulk.spacing`, `git-extras.bulk.separator`) or disable them per invocation:
+
+```bash
+$ git config --global git-extras.bulk.spacing true
+$ git config --global git-extras.bulk.separator line
+$ git bulk --no-spacing --no-separator status
 ```
 
   Remove a registered workspace:

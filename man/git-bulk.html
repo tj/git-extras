@@ -78,7 +78,7 @@
 </p>
 <h2 id="SYNOPSIS">SYNOPSIS</h2>
 
-<pre><code>git bulk [-q|--quiet] [-g] [--no-follow-symlinks] [--no-follow-hidden] ([-a]|[-w WS-NAME]) GIT-COMMAND
+<pre><code>git bulk [--no-follow-symlinks] [--no-follow-hidden] [-s|--spacing] [--no-spacing] [-d|--divider] [--separator[=STYLE]] [--no-separator] [-q|--quiet] [-g] ([-a]|[-w WS-NAME]) GIT-COMMAND
 git bulk --addworkspace WS-NAME WS-ROOT-DIRECTORY (--from URL-OR-FILE)
 git bulk --removeworkspace WS-NAME
 git bulk --addcurrent WS-NAME
@@ -114,6 +114,26 @@ git bulk --listall
 <p>--no-follow-hidden</p>
 
 <p>Do not traverse hidden (dotted) directories under the workspace when searching for git repositories.</p>
+
+<p>-s, --spacing</p>
+
+<p>Insert a blank line after each repository's output. Ignored when <code>-q</code>/<code>--quiet</code> is enabled unless <code>-g</code> is also specified. Can be enabled by default via <code>git config --global git-extras.bulk.spacing true</code>.</p>
+
+<p>--no-spacing</p>
+
+<p>Disable the blank line after each repository's output, overriding <code>git-extras.bulk.spacing</code>.</p>
+
+<p>-d, --divider</p>
+
+<p>Print a full-width <code>-</code> divider rule before each repository header. Equivalent to <code>--separator=line</code>.</p>
+
+<p>--separator[=STYLE]</p>
+
+<p>Print a separator line before each repository header. <code>STYLE</code> may be <code>line</code> (or <code>dash</code>/<code>true</code>) for <code>-</code>, <code>double</code> for <code>=</code>, <code>star</code> for <code>*</code>, a single character repeated across the terminal width, a custom string, or <code>none</code>/<code>false</code> to disable. Defaults to <code>line</code> when <code>STYLE</code> is omitted. Ignored when <code>-q</code>/<code>--quiet</code> is enabled unless <code>-g</code> is also specified. Can be configured by default via <code>git config --global git-extras.bulk.separator &lt;style&gt;</code>.</p>
+
+<p>--no-separator</p>
+
+<p>Disable the separator line before each repository header, overriding <code>git-extras.bulk.separator</code>.</p>
 
 <p>-w WS-NAME</p>
 
@@ -187,6 +207,24 @@ Run a git command but ask the user for confirmation on every execution (guarded 
 
 $ git bulk -g fetch
 
+Run a git command with a divider line and blank spacing between repositories:
+
+$ git bulk -s -d status
+
+Use a double-line or custom separator style:
+
+$ git bulk --separator=double status
+$ git bulk --separator="=== REPO ===" status
+
+Set default spacing and separator formatting in git config:
+
+$ git config --global git-extras.bulk.spacing true
+$ git config --global git-extras.bulk.separator line
+
+Override configured formatting defaults for a single run:
+
+$ git bulk --no-spacing --no-separator status
+
 Remove a registered workspace:
 
 $ git bulk --removeworkspace personal
@@ -200,7 +238,7 @@ $ git bulk --purge
 
 <ul>
   <li>
-<code>.gitconfig</code>: Store the <code>git bulk</code> registered workspaces under the <code>bulkworkspaces</code> key.</li>
+<code>.gitconfig</code>: Store the <code>git bulk</code> registered workspaces under the <code>bulkworkspaces</code> key, and optional output formatting defaults under <code>git-extras.bulk.spacing</code> and <code>git-extras.bulk.separator</code>.</li>
 </ul>
 
 <h2 id="AUTHOR">AUTHOR</h2>
@@ -217,7 +255,7 @@ $ git bulk --purge
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
-    <li class='tc'>March 2026</li>
+    <li class='tc'>December 2026</li>
     <li class='tr'>git-bulk(1)</li>
   </ol>
 

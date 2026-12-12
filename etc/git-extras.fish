@@ -94,6 +94,11 @@ complete -c git -f -n '__fish_git_using_command brv' -s r -l reverse -d 'reverse
 # bulk
 complete -c git -n '__fish_git_using_command bulk' -s a -d 'Run a git command on all workspaces and their repositories'
 complete -c git -n '__fish_git_using_command bulk' -s g -d 'Ask the user for confirmation on every execution'
+complete -c git -n '__fish_git_using_command bulk' -s s -l spacing -d 'Insert a blank line after each repository output'
+complete -c git -n '__fish_git_using_command bulk' -l no-spacing -d 'Disable blank-line spacing after each repository output'
+complete -c git -n '__fish_git_using_command bulk' -s d -l divider -d 'Print a divider rule before each repository header'
+complete -c git -n '__fish_git_using_command bulk' -l separator -d 'Print a separator line before each repository header'
+complete -c git -n '__fish_git_using_command bulk' -l no-separator -d 'Disable the separator line before each repository header'
 complete -c git -x -n '__fish_git_using_command bulk' -s w -d 'Run on specified workspace'
 complete -c git -x -n '__fish_git_using_command bulk' -l addworkspace -d 'Register a workspace for builk operations'
 complete -c git -x -n '__fish_git_using_command bulk; and contains addworkspace (commandline -opc)' -l addworkspace -d 'the URL or file with URLs to be added'

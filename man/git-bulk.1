@@ -1,11 +1,11 @@
 .\" generated with Ronn-NG/v0.10.1
 .\" http://github.com/apjanke/ronn-ng/tree/0.10.1
-.TH "GIT\-BULK" "1" "March 2026" "" "Git Extras"
+.TH "GIT\-BULK" "1" "December 2026" "" "Git Extras"
 .SH "NAME"
 \fBgit\-bulk\fR \- Run git commands on multiple repositories
 .SH "SYNOPSIS"
 .nf
-git bulk [\-q|\-\-quiet] [\-g] [\-\-no\-follow\-symlinks] [\-\-no\-follow\-hidden] ([\-a]|[\-w WS\-NAME]) GIT\-COMMAND
+git bulk [\-\-no\-follow\-symlinks] [\-\-no\-follow\-hidden] [\-s|\-\-spacing] [\-\-no\-spacing] [\-d|\-\-divider] [\-\-separator[=STYLE]] [\-\-no\-separator] [\-q|\-\-quiet] [\-g] ([\-a]|[\-w WS\-NAME]) GIT\-COMMAND
 git bulk \-\-addworkspace WS\-NAME WS\-ROOT\-DIRECTORY (\-\-from URL\-OR\-FILE)
 git bulk \-\-removeworkspace WS\-NAME
 git bulk \-\-addcurrent WS\-NAME
@@ -37,6 +37,26 @@ Do not traverse symbolic links under the workspace when searching for git reposi
 \-\-no\-follow\-hidden
 .P
 Do not traverse hidden (dotted) directories under the workspace when searching for git repositories\.
+.P
+\-s, \-\-spacing
+.P
+Insert a blank line after each repository's output\. Ignored when \fB\-q\fR/\fB\-\-quiet\fR is enabled unless \fB\-g\fR is also specified\. Can be enabled by default via \fBgit config \-\-global git\-extras\.bulk\.spacing true\fR\.
+.P
+\-\-no\-spacing
+.P
+Disable the blank line after each repository's output, overriding \fBgit\-extras\.bulk\.spacing\fR\.
+.P
+\-d, \-\-divider
+.P
+Print a full\-width \fB\-\fR divider rule before each repository header\. Equivalent to \fB\-\-separator=line\fR\.
+.P
+\-\-separator[=STYLE]
+.P
+Print a separator line before each repository header\. \fBSTYLE\fR may be \fBline\fR (or \fBdash\fR/\fBtrue\fR) for \fB\-\fR, \fBdouble\fR for \fB=\fR, \fBstar\fR for \fB*\fR, a single character repeated across the terminal width, a custom string, or \fBnone\fR/\fBfalse\fR to disable\. Defaults to \fBline\fR when \fBSTYLE\fR is omitted\. Ignored when \fB\-q\fR/\fB\-\-quiet\fR is enabled unless \fB\-g\fR is also specified\. Can be configured by default via \fBgit config \-\-global git\-extras\.bulk\.separator <style>\fR\.
+.P
+\-\-no\-separator
+.P
+Disable the separator line before each repository header, overriding \fBgit\-extras\.bulk\.separator\fR\.
 .P
 \-w WS\-NAME
 .P
@@ -109,6 +129,24 @@ Run a git command but ask the user for confirmation on every execution (guarded 
 
 $ git bulk \-g fetch
 
+Run a git command with a divider line and blank spacing between repositories:
+
+$ git bulk \-s \-d status
+
+Use a double\-line or custom separator style:
+
+$ git bulk \-\-separator=double status
+$ git bulk \-\-separator="=== REPO ===" status
+
+Set default spacing and separator formatting in git config:
+
+$ git config \-\-global git\-extras\.bulk\.spacing true
+$ git config \-\-global git\-extras\.bulk\.separator line
+
+Override configured formatting defaults for a single run:
+
+$ git bulk \-\-no\-spacing \-\-no\-separator status
+
 Remove a registered workspace:
 
 $ git bulk \-\-removeworkspace personal
@@ -119,7 +157,7 @@ $ git bulk \-\-purge
 .fi
 .SH "FILES"
 .IP "\(bu" 4
-\fB\.gitconfig\fR: Store the \fBgit bulk\fR registered workspaces under the \fBbulkworkspaces\fR key\.
+\fB\.gitconfig\fR: Store the \fBgit bulk\fR registered workspaces under the \fBbulkworkspaces\fR key, and optional output formatting defaults under \fBgit\-extras\.bulk\.spacing\fR and \fBgit\-extras\.bulk\.separator\fR\.
 .IP "" 0
 .SH "AUTHOR"
 Written by Niklas Schlimm <\fIns103@hotmail\.de\fR>
