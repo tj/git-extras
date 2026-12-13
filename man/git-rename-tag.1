@@ -10,7 +10,7 @@
 \fBgit rename\-tag\fR <old\-tag\-name> <new\-tag\-name>
 .
 .SH "DESCRIPTION"
-Rename a tag (locally and remotely)
+Rename a tag locally and on \fBorigin\fR\. The old tag is kept if the new tag cannot be created or pushed\.
 .
 .SH "OPTIONS"
 <old\-tag\-name>
@@ -36,13 +36,11 @@ To git@myserver\.com:myuser/myrepository\.git
 $ git tag
 test
 $ git rename\-tag test test2
-Deleted tag \'test\' (was 1111111)
-Total 0 (delta 0), reused 0 (delta 0)
 To git@myserver\.com:myuser/myrepository\.git
  * [new tag]         test2 \-> test2
-remote: warning: Deleting a non\-existent ref\.
 To git@myserver\.com:myuser/myrepository\.git
- \- [deleted]         refs/tag/test
+ \- [deleted]         test
+Deleted tag \'test\' (was 1111111)
 $ git tag
 test2
 .

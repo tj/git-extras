@@ -29,12 +29,10 @@ git-rename-tag(1) -- Rename a tag
     $ git tag
     test
     $ git rename-tag test test2
-    Total 0 (delta 0), reused 0 (delta 0)
     To git@myserver.com:myuser/myrepository.git
      * [new tag]         test2 -> test2
-    remote: warning: Deleting a non-existent ref.
     To git@myserver.com:myuser/myrepository.git
-     - [deleted]         refs/tags/test
+     - [deleted]         test
     Deleted tag 'test' (was 1111111)
     $ git tag
     test2
