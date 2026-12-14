@@ -275,7 +275,7 @@ $ git effort bin/* lib/*
   * use the "guarded mode" to check on each execution
 
 ```bash
-usage: git bulk [--no-follow-symlinks] [--no-follow-hidden] [-s|--spacing] [-d|--divider] [--separator[=<style>]] [-q|--quiet] [-g] ([-a]|[-w <ws-name>]) <git command>
+usage: git bulk [--no-follow-symlinks] [--no-follow-hidden] [-s|--spacing] [--no-spacing] [-d|--divider] [--separator[=<style>]] [--no-separator] [-q|--quiet] [-g] ([-a]|[-w <ws-name>]) <git command>
        git bulk --addworkspace <ws-name> <ws-root-directory> (--from <URL or file>)
        git bulk --removeworkspace <ws-name>
        git bulk --addcurrent <ws-name>

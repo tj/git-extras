@@ -20,7 +20,7 @@ separator=$(git config git-extras.bulk.separator 2>/dev/null || echo "")
 # print usage message
 #
 usage() {
-  echo 1>&2 "usage: git bulk [--no-follow-symlinks] [--no-follow-hidden] [-s|--spacing] [-d|--divider] [--separator[=<style>]] [-q|--quiet] [-g] ([-a]|[-w <ws-name>]) <git command>"
+  echo 1>&2 "usage: git bulk [--no-follow-symlinks] [--no-follow-hidden] [-s|--spacing] [--no-spacing] [-d|--divider] [--separator[=<style>]] [--no-separator] [-q|--quiet] [-g] ([-a]|[-w <ws-name>]) <git command>"
   echo 1>&2 "       git bulk --addworkspace <ws-name> <ws-root-directory> (--from <URL or file>)"
   echo 1>&2 "       git bulk --removeworkspace <ws-name>"
   echo 1>&2 "       git bulk --addcurrent <ws-name>"
