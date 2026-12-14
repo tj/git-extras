@@ -18,13 +18,13 @@ setup() {
 }
 
 @test "repl accepts a git command as command-line arguments" {
-	run env XDG_STATE_HOME="$BATS_TEST_TMPDIR/state" git repl branch --show-current
+	run env XDG_STATE_HOME="$BATS_TEST_TMPDIR/state" git repl branch --show-current </dev/null
 	assert_success
 	assert_output --partial 'main'
 }
 
 @test "repl maps ls to git ls-files" {
-	run env XDG_STATE_HOME="$BATS_TEST_TMPDIR/state" git repl ls
+	run env XDG_STATE_HOME="$BATS_TEST_TMPDIR/state" git repl ls </dev/null
 	assert_success
 	assert_output --partial 'tracked.txt'
 }
