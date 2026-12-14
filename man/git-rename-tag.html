@@ -80,7 +80,7 @@
 
 <h2 id="DESCRIPTION">DESCRIPTION</h2>
 
-<p>  Rename a tag (locally and remotely)</p>
+<p>  Rename a tag locally and on <code>origin</code>. The old tag is kept if the new tag cannot be created or pushed.</p>
 
 <h2 id="OPTIONS">OPTIONS</h2>
 
@@ -102,13 +102,11 @@ To git@myserver.com:myuser/myrepository.git
 $ git tag
 test
 $ git rename-tag test test2
-Deleted tag 'test' (was 1111111)
-Total 0 (delta 0), reused 0 (delta 0)
 To git@myserver.com:myuser/myrepository.git
  * [new tag]         test2 -&gt; test2
-remote: warning: Deleting a non-existent ref.
 To git@myserver.com:myuser/myrepository.git
- - [deleted]         refs/tag/test
+ - [deleted]         test
+Deleted tag 'test' (was 1111111)
 $ git tag
 test2
 </code></pre>

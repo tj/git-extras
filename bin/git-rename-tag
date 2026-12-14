@@ -6,7 +6,7 @@ new=$2
 test -z "$old" && echo "old tag name required." 1>&2 && exit 1
 test -z "$new" && echo "new tag name required." 1>&2 && exit 1
 
-git tag "$new" "$old"
+git tag "$new" "$old" || exit $?
+git push origin "refs/tags/$new" || exit $?
+git push origin ":refs/tags/$old" || exit $?
 git tag -d "$old"
-git push origin "$new"
-git push origin ":refs/tags/$old"
