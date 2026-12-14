@@ -55,9 +55,10 @@ then
 				git checkout --track -b "$BRANCH" "$START_POINT" &&
 				git push "$REMOTE" "HEAD:refs/heads/$BRANCH"
 		else
-			git push "$REMOTE" "HEAD:refs/heads/$BRANCH" &&
-				git fetch "$REMOTE" &&
-				git checkout --track -b "$BRANCH" "$REMOTE/$BRANCH"
+			# A rejected push can still leave an existing remote branch to track.
+			git push "$REMOTE" "HEAD:refs/heads/$BRANCH"
+			git fetch "$REMOTE"
+			git checkout --track -b "$BRANCH" "$REMOTE/$BRANCH"
 		fi
 		exit $?
 	else
