@@ -147,7 +147,7 @@ _git-bulk() {
         '(-s --spacing)'{-s,--spacing}'[Insert a blank line after each repository output.]' \
         '--no-spacing[Disable blank-line spacing after each repository output.]' \
         '(-d --divider)'{-d,--divider}'[Print a full-width divider rule before each repository header.]' \
-        '--separator=-[Print a separator line before each repository header.]::style:(line dash double star none)' \
+        '--separator=-[Print a separator line before each repository header.]::style:(line dash double star true none false)' \
         '--no-separator[Disable the separator line before each repository header.]' \
         '--no-follow-symlinks[Do not traverse symbolic links when searching for git repositories.]' \
         '--no-follow-hidden[Do not traverse hidden directories when searching for git repositories.]' \

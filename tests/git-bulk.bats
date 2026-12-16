@@ -94,6 +94,10 @@ expected_rule() {
 	assert_success
 	assert_line "$(expected_rule '-')"
 
+	run git bulk -w local --separator=true rev-parse --is-inside-work-tree
+	assert_success
+	assert_line "$(expected_rule '-')"
+
 	run git bulk -w local --separator=double rev-parse --is-inside-work-tree
 	assert_success
 	assert_line "$(expected_rule '=')"
@@ -118,12 +122,20 @@ expected_rule() {
 	assert_success
 	refute_line "$(expected_rule '=')"
 
+	run git bulk -w local --separator=double --separator=false rev-parse --is-inside-work-tree
+	assert_success
+	refute_line "$(expected_rule '=')"
+
+	run git bulk -w local --separator=double --separator= rev-parse --is-inside-work-tree
+	assert_success
+	refute_line "$(expected_rule '=')"
+
 	run git bulk -w local --separator=double --no-separator rev-parse --is-inside-work-tree
 	assert_success
 	refute_line "$(expected_rule '=')"
 }
 
-@test "bulk --separator without a style argument does not consume the git command" {
+@test "bulk --separator requires = for a style and never consumes the next argument" {
 	run git bulk -w local --separator rev-parse --is-inside-work-tree
 	assert_success
 	assert_line "$(expected_rule '-')"
@@ -135,9 +147,8 @@ expected_rule() {
 	assert_line "true"
 
 	run git bulk -w local --separator double rev-parse --is-inside-work-tree
-	assert_success
-	assert_line "$(expected_rule '=')"
-	assert_line "true"
+	assert_failure
+	assert_line --partial "error: unknown GIT command: double"
 }
 
 @test "bulk reads git-extras.bulk.spacing and git-extras.bulk.separator config defaults" {

@@ -257,13 +257,7 @@ while [ "${#}" -ge 1 ] ; do
     --separator=*)
       separator="${1#*=}" ;;
     --separator)
-      if [[ -n "$2" && "$2" =~ ^(line|double|dash|star|[=~_#*-]+)$ ]]; then
-        separator="$2"
-        shift
-      else
-        separator="line"
-      fi
-      ;;
+      separator="line" ;;
     --no-separator)
       separator="" ;;
     --listall|--purge)

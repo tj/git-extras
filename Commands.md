@@ -352,10 +352,11 @@ $ git bulk -a fetch
 $ git bulk -g fetch
 ```
 
-  Add blank-line spacing and a divider or custom separator between repositories:
+  Add blank-line spacing and a divider or custom separator between repositories (`--separator` defaults to `line`; passing a style requires `=`):
 
 ```bash
 $ git bulk -s -d status
+$ git bulk --separator status
 $ git bulk --separator=double status
 $ git bulk --separator="=== REPO ===" status
 ```

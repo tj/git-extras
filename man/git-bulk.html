@@ -129,7 +129,7 @@ git bulk --listall
 
 <p>--separator[=STYLE]</p>
 
-<p>Print a separator line before each repository header. <code>STYLE</code> may be <code>line</code> (or <code>dash</code>/<code>true</code>) for <code>-</code>, <code>double</code> for <code>=</code>, <code>star</code> for <code>*</code>, a single character repeated across the terminal width, a custom string, or <code>none</code>/<code>false</code> to disable. Defaults to <code>line</code> when <code>STYLE</code> is omitted. Ignored when <code>-q</code>/<code>--quiet</code> is enabled unless <code>-g</code> is also specified. Can be configured by default via <code>git config --global git-extras.bulk.separator &lt;style&gt;</code>.</p>
+<p>Print a separator line before each repository header. <code>STYLE</code> may be <code>line</code> (or <code>dash</code>/<code>true</code>) for <code>-</code>, <code>double</code> for <code>=</code>, <code>star</code> for <code>*</code>, a single character repeated across the terminal width, a custom string, or <code>none</code>/<code>false</code> to disable. Passing <code>--separator</code> without <code>=STYLE</code> defaults to <code>line</code>; specifying a style requires <code>=</code> (e.g., <code>--separator=double</code>) so the next argument is never consumed instead of a git command. Ignored when <code>-q</code>/<code>--quiet</code> is enabled unless <code>-g</code> is also specified. Can be configured by default via <code>git config --global git-extras.bulk.separator &lt;style&gt;</code>.</p>
 
 <p>--no-separator</p>
 
@@ -211,8 +211,9 @@ Run a git command with a divider line and blank spacing between repositories:
 
 $ git bulk -s -d status
 
-Use a double-line or custom separator style:
+Use the default, double-line, or custom separator style (`=` is required when passing a style):
 
+$ git bulk --separator status
 $ git bulk --separator=double status
 $ git bulk --separator="=== REPO ===" status
 

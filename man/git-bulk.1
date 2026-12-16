@@ -52,7 +52,7 @@ Print a full\-width \fB\-\fR divider rule before each repository header\. Equiva
 .P
 \-\-separator[=STYLE]
 .P
-Print a separator line before each repository header\. \fBSTYLE\fR may be \fBline\fR (or \fBdash\fR/\fBtrue\fR) for \fB\-\fR, \fBdouble\fR for \fB=\fR, \fBstar\fR for \fB*\fR, a single character repeated across the terminal width, a custom string, or \fBnone\fR/\fBfalse\fR to disable\. Defaults to \fBline\fR when \fBSTYLE\fR is omitted\. Ignored when \fB\-q\fR/\fB\-\-quiet\fR is enabled unless \fB\-g\fR is also specified\. Can be configured by default via \fBgit config \-\-global git\-extras\.bulk\.separator <style>\fR\.
+Print a separator line before each repository header\. \fBSTYLE\fR may be \fBline\fR (or \fBdash\fR/\fBtrue\fR) for \fB\-\fR, \fBdouble\fR for \fB=\fR, \fBstar\fR for \fB*\fR, a single character repeated across the terminal width, a custom string, or \fBnone\fR/\fBfalse\fR to disable\. Passing \fB\-\-separator\fR without \fB=STYLE\fR defaults to \fBline\fR; specifying a style requires \fB=\fR (e\.g\., \fB\-\-separator=double\fR) so the next argument is never consumed instead of a git command\. Ignored when \fB\-q\fR/\fB\-\-quiet\fR is enabled unless \fB\-g\fR is also specified\. Can be configured by default via \fBgit config \-\-global git\-extras\.bulk\.separator <style>\fR\.
 .P
 \-\-no\-separator
 .P
@@ -133,8 +133,9 @@ Run a git command with a divider line and blank spacing between repositories:
 
 $ git bulk \-s \-d status
 
-Use a double\-line or custom separator style:
+Use the default, double\-line, or custom separator style (`=` is required when passing a style):
 
+$ git bulk \-\-separator status
 $ git bulk \-\-separator=double status
 $ git bulk \-\-separator="=== REPO ===" status
 

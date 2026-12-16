@@ -50,7 +50,7 @@ git bulk adds convenient support for operations that you want to execute on mult
 
   --separator[=STYLE]
 
-  Print a separator line before each repository header. `STYLE` may be `line` (or `dash`/`true`) for `-`, `double` for `=`, `star` for `*`, a single character repeated across the terminal width, a custom string, or `none`/`false` to disable. Defaults to `line` when `STYLE` is omitted. Ignored when `-q`/`--quiet` is enabled unless `-g` is also specified. Can be configured by default via `git config --global git-extras.bulk.separator <style>`.
+  Print a separator line before each repository header. `STYLE` may be `line` (or `dash`/`true`) for `-`, `double` for `=`, `star` for `*`, a single character repeated across the terminal width, a custom string, or `none`/`false` to disable. Passing `--separator` without `=STYLE` defaults to `line`; specifying a style requires `=` (e.g., `--separator=double`) so the next argument is never consumed instead of a git command. Ignored when `-q`/`--quiet` is enabled unless `-g` is also specified. Can be configured by default via `git config --global git-extras.bulk.separator <style>`.
 
   --no-separator
 
@@ -132,8 +132,9 @@ git bulk adds convenient support for operations that you want to execute on mult
 
     $ git bulk -s -d status
 
-    Use a double-line or custom separator style:
+    Use the default, double-line, or custom separator style (`=` is required when passing a style):
 
+    $ git bulk --separator status
     $ git bulk --separator=double status
     $ git bulk --separator="=== REPO ===" status
 
