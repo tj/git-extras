@@ -25,3 +25,23 @@ setup() {
 	run git ls-files
 	assert_output 'public.txt'
 }
+
+@test "does not execute code from file names" {
+	FILTER_BRANCH_SQUELCH_WARNING=1 run git obliterate 'evil;touch${IFS}obliterate_pwned'
+	assert_success
+	assert_not_exists obliterate_pwned
+}
+
+@test "obliterate supports restricting to a rev range" {
+	printf '%s\n' more > public.txt
+	git add public.txt
+	git commit -m 'second'
+
+	FILTER_BRANCH_SQUELCH_WARNING=1 run git obliterate secret.txt -- HEAD~1..HEAD
+	assert_success
+
+	run git show 'HEAD~1:secret.txt'
+	assert_success
+	run git show HEAD:secret.txt
+	assert_failure
+}

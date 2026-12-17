@@ -1,23 +1,25 @@
 #!/usr/bin/env bash
 
-file=""
+files=()
 range=""
 for i in "$@"
 do
     # use '--' to separate file list and rev-list arguments
     test "$i" == '--' && shift && break
-    file="$file"' '"$i"
+    files+=("$i")
     shift
 done
 test -n "$*" && range=("$@")
 
-test -z "$file" && echo "file required." 1>&2 && exit 1
+test -z "${files[*]}" && echo "file required." 1>&2 && exit 1
+quoted_files=$(printf ' %q' "${files[@]}")
+quoted_files=${quoted_files# }
 if [ -z "${range[*]}" ]
 then
-    git filter-branch -f --index-filter "git rm -r --cached ""$file"" --ignore-unmatch" \
+    git filter-branch -f --index-filter "git rm -r --cached $quoted_files --ignore-unmatch" \
         --prune-empty --tag-name-filter cat -- --all
 else
     # $range is an array so that we can forward multiple rev-list arguments
-    git filter-branch -f --index-filter "git rm -r --cached ""$file"" --ignore-unmatch" \
+    git filter-branch -f --index-filter "git rm -r --cached $quoted_files --ignore-unmatch" \
         --prune-empty --tag-name-filter cat -- "${range[@]}"
 fi
