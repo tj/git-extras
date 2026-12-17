@@ -27,3 +27,37 @@ setup() {
 	run git --git-dir="$BATS_TEST_TMPDIR/remote.git" rev-parse --verify refs/heads/feature
 	assert_success
 }
+
+@test "create-branch tracks an existing remote branch after a rejected push" {
+	git checkout --detach
+	git commit --allow-empty -m 'remote feature commit'
+	local remote_tip
+	remote_tip=$(git rev-parse HEAD)
+	git push origin HEAD:refs/heads/feature
+	git checkout main
+	git commit --allow-empty -m 'local main commit'
+
+	run git create-branch --remote origin feature
+	assert_success
+
+	run git branch --show-current
+	assert_output feature
+	run git rev-parse --abbrev-ref '@{upstream}'
+	assert_output 'origin/feature'
+	run git rev-parse HEAD
+	assert_output "$remote_tip"
+	run git --git-dir="$BATS_TEST_TMPDIR/remote.git" rev-parse refs/heads/feature
+	assert_output "$remote_tip"
+}
+
+@test "create-branch with an invalid start point does not publish the current HEAD" {
+	run git create-branch --remote origin --from origin/missing feature
+	assert_failure
+
+	run git branch --show-current
+	assert_output main
+	run git show-ref --verify --quiet refs/heads/feature
+	assert_failure
+	run git --git-dir="$BATS_TEST_TMPDIR/remote.git" show-ref --verify --quiet refs/heads/feature
+	assert_failure
+}
