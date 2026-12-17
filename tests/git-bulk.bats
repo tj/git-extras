@@ -114,6 +114,10 @@ expected_rule() {
 	assert_success
 	assert_line "$(expected_rule '─')"
 
+	run env LC_ALL=C git bulk -w local --separator=─ rev-parse --is-inside-work-tree
+	assert_success
+	assert_line "$(expected_rule '─')"
+
 	run git bulk -w local '--separator==== REPO ===' rev-parse --is-inside-work-tree
 	assert_success
 	assert_line "=== REPO ==="

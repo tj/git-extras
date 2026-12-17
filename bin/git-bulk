@@ -111,7 +111,10 @@ print_separator() {
       repeat_char '*' "$width" >&2
       ;;
     *)
-      if [ "${#separator}" -eq 1 ]; then
+      local chars
+      chars=$(printf '%s' "$separator" | LC_ALL=C.UTF-8 wc -m 2>/dev/null | tr -d ' ')
+      [ -n "$chars" ] || chars=${#separator}
+      if [ "$chars" -eq 1 ]; then
         repeat_char "$separator" "$width" >&2
       else
         printf '%s\n' "$separator" >&2
