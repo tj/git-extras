@@ -10,6 +10,7 @@ setup_file() {
 setup() {
 	local commit_date
 	test_util.cd_test
+
 	test_util.git_init
 	if date -j &>/dev/null; then
 		commit_date=$(date -u -v-1d '+%Y-%m-%dT%H:%M:%SZ')
@@ -26,4 +27,13 @@ setup() {
 	assert_success
 	assert_line -p "Report previous date"
 	assert_line -p "<Name>"
+}
+
+@test "does not execute code from branch names" {
+	git branch 'x;touch${IFS}standup_pwned'
+
+	run git standup -B -d 2
+	assert_success
+	assert_not_exists standup_pwned
+	assert_output --partial 'x;touch${IFS}standup_pwned'
 }
