@@ -4,6 +4,7 @@ source "$BATS_TEST_DIRNAME/test_util.sh"
 
 setup_file() {
 	test_util.setup_file
+	test_util.install_command show-graph
 	test_util.install_command show-tree
 }
 
@@ -23,4 +24,14 @@ setup() {
 	assert_line -p "Feature tip"
 	assert_line -p "feature)"
 	assert_line -p "Main tip"
+}
+
+@test "show-graph produces the same graph as show-tree" {
+	run git show-tree
+	assert_success
+	local legacy_graph="$output"
+
+	run git show-graph
+	assert_success
+	assert_output "$legacy_graph"
 }

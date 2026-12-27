@@ -480,8 +480,9 @@ zstyle ':completion:*:*:git:*' user-commands $existing_user_commands \
     scp:'copy files to ssh compatible `git-remote`' \
     sed:'replace patterns in git-controlled files' \
     setup:'set up a git repository' \
+    show-graph:'show the decorated commit graph for all branches' \
     show-merged-branches:'show merged branches' \
-    show-tree:'show branch tree of commit history' \
+    show-tree:'deprecated alias for show-graph' \
     show-unmerged-branches:'show unmerged branches' \
     squash:'import changes from a branch' \
     stamp:'stamp the last commit message' \

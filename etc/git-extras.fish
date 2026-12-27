@@ -62,8 +62,9 @@ set __fish_git_extras_commands \
     "scp:Copy files to SSH compatible git-remote" \
     "sed:replace patterns in git-controlled files" \
     "setup:Set up a git repository" \
+    "show-graph:Show the decorated commit graph for all branches" \
     "show-merged-branches:Show merged branches" \
-    "show-tree:show branch tree of commit history" \
+    "show-tree:Deprecated alias for show-graph" \
     "show-unmerged-branches:Show unmerged branches" \
     "squash:Import changes from a branch" \
     "stamp:Stamp the last commit message" \

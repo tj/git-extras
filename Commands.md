@@ -64,6 +64,7 @@
  - [`git scp`](#git-scp)
  - [`git sed`](#git-sed)
  - [`git setup`](#git-setup)
+ - [`git show-graph`](#git-show-graph)
  - [`git show-merged-branches`](#git-show-merged-branches)
  - [`git show-tree`](#git-show-tree)
  - [`git show-unmerged-branches`](#git-show-unmerged-branches)
@@ -1284,10 +1285,10 @@ Show all branches merged in to current HEAD.
 
 Show all branches **not** merged in to current HEAD.
 
-## git show-tree
+## git show-graph
 
-Show the decorated graph view of one liner summarized commits from all branches.
-For example, running `git show-tree` will display:
+Show the decorated, one-line commit graph for all branches.
+For example, running `git show-graph` will display:
 ```
 *   4b57684 (HEAD, develop) Merge branch upstream master.
 |\
@@ -1306,6 +1307,10 @@ For example, running `git show-tree` will display:
 ```
 
 Be free to try it for yourself!
+
+## git show-tree
+
+Deprecated alias for [`git show-graph`](#git-show-graph).
 
 
 ## git stamp
