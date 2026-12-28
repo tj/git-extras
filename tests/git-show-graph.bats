@@ -19,19 +19,20 @@ setup() {
 }
 
 @test "shows decorated history from all branches" {
-	run git show-tree
+	run git show-graph
 	assert_success
 	assert_line -p "Feature tip"
 	assert_line -p "feature)"
 	assert_line -p "Main tip"
 }
 
-@test "show-graph produces the same graph as show-tree" {
-	run git show-tree
-	assert_success
-	local legacy_graph="$output"
-
+@test "deprecated show-tree produces the same graph as show-graph" {
+	assert_equal "$(readlink "$BATS_TEST_DIRNAME/../bin/git-show-tree")" git-show-graph
 	run git show-graph
 	assert_success
-	assert_output "$legacy_graph"
+	local graph="$output"
+
+	run git show-tree
+	assert_success
+	assert_output "$graph"
 }
