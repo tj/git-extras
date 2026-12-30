@@ -150,6 +150,9 @@ FOR /F "eol=# delims=" %%A in (not_need_git_repo) DO (
 echo Installing binaries...
 FOR /R "%GITEXTRAS%\bin" %%i in (*.*) DO (
     IF "%DEBUG%"=="true" ( ECHO "Writing File: %PREFIX%\bin\%%~ni" )
+    SET "COMMAND_SOURCE=%%~ni"
+    REM Git for Windows can check out symbolic links as text files.
+    IF "%%~ni"=="git-show-tree" SET "COMMAND_SOURCE=git-show-graph"
 
     ECHO #^^!/usr/bin/env bash > "%PREFIX%\bin\%%~ni"
     TYPE "%GITEXTRAS%\helper\reset-env" >> "%PREFIX%\bin\%%~ni"
@@ -157,7 +160,7 @@ FOR /R "%GITEXTRAS%\bin" %%i in (*.*) DO (
     TYPE "%GITEXTRAS%\helper\is-git-repo" >> "%PREFIX%\bin\%%~ni"
 
     REM Added /E option for installation fix on Windows 10.0.17134 and higher
-    MORE /E +2 "%GITEXTRAS%\bin\%%~ni" >> "%PREFIX%\bin\%%~ni"
+    MORE /E +2 "%GITEXTRAS%\bin\!COMMAND_SOURCE!" >> "%PREFIX%\bin\%%~ni"
 )
 
 FOR %%i in (%COMMANDS_WITHOUT_REPO%) DO (

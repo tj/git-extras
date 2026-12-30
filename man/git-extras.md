@@ -90,8 +90,9 @@ git-extras(1) -- Awesome GIT utilities
    - **git-scp(1)** Copy files to SSH compatible `git-remote`
    - **git-sed(1)** replace patterns in git-controlled files
    - **git-setup(1)** Set up a git repository
+   - **git-show-graph(1)** show the decorated commit graph for all branches
    - **git-show-merged-branches(1)** Show merged branches
-   - **git-show-tree(1)** show branch tree of commit history
+   - **git-show-tree(1)** deprecated alias for git-show-graph
    - **git-show-unmerged-branches(1)** Show unmerged branches
    - **git-squash(1)** squash N last changes up to a ref'ed commit
    - **git-stamp(1)** Stamp the last commit message

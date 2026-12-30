@@ -1,4 +1,4 @@
-git-show-tree(1) -- show branch tree of commit history
+git-show-tree(1) -- deprecated alias for git-show-graph
 ======================================================
 
 ## SYNOPSIS
@@ -7,7 +7,8 @@ git-show-tree(1) -- show branch tree of commit history
 
 ## DESCRIPTION
 
-Show the decorated graph view of one liner summarized commits from all branches.
+Deprecated alias for git-show-graph(1). Existing invocations still show the
+decorated, one-line commit graph for all branches.
 
 ## EXAMPLES
 
