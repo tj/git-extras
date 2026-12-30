@@ -5,7 +5,6 @@ source "$BATS_TEST_DIRNAME/test_util.sh"
 setup_file() {
 	test_util.setup_file
 	test_util.install_command show-graph
-	test_util.install_command show-tree
 }
 
 setup() {
@@ -24,15 +23,4 @@ setup() {
 	assert_line -p "Feature tip"
 	assert_line -p "feature)"
 	assert_line -p "Main tip"
-}
-
-@test "deprecated show-tree produces the same graph as show-graph" {
-	assert_equal "$(readlink "$BATS_TEST_DIRNAME/../bin/git-show-tree")" git-show-graph
-	run git show-graph
-	assert_success
-	local graph="$output"
-
-	run git show-tree
-	assert_success
-	assert_output "$graph"
 }
