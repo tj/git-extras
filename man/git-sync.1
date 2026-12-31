@@ -1,6 +1,6 @@
 .\" generated with Ronn-NG/v0.10.1
 .\" http://github.com/apjanke/ronn-ng/tree/0.10.1
-.TH "GIT\-SYNC" "1" "March 2026" "" "Git Extras"
+.TH "GIT\-SYNC" "1" "January 2027" "" "Git Extras"
 .SH "NAME"
 \fBgit\-sync\fR \- Sync local branch with remote branch
 .SH "SYNOPSIS"
@@ -19,6 +19,8 @@ Add this flag if you want to preserve untracked files and directories\.
 \-\-force or \-f
 .P
 Add this flag to disable interaction\.
+.P
+Combine \fB\-s\fR and \fB\-f\fR as \fB\-sf\fR or \fB\-fs\fR to skip confirmation and keep untracked files\.
 .SH "EXAMPLES"
 Sync local branch with its upstream
 .IP "" 4
@@ -45,6 +47,13 @@ Sync without interaction:
 .IP "" 4
 .nf
 $ git sync \-f
+.fi
+.IP "" 0
+.P
+Sync with the upstream without prompting and keep untracked files:
+.IP "" 4
+.nf
+$ git sync \-sf
 .fi
 .IP "" 0
 .SH "AUTHOR"

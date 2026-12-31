@@ -31,11 +31,11 @@ setup() {
 	printf '%s\n' 'keep me' > untracked.txt
 }
 
-@test "soft force sync resets tracked files and preserves untracked files" {
+assert_soft_force_sync() {
 	local remote_head
 	remote_head=$(git -C "$BATS_TEST_TMPDIR/updater" rev-parse HEAD)
 
-	run git sync -f -s origin main
+	run git sync "$@" </dev/null
 	assert_success
 
 	run git rev-parse HEAD
@@ -43,6 +43,29 @@ setup() {
 
 	run cat tracked.txt
 	assert_output "from remote"
+
+	run cat untracked.txt
+	assert_output "keep me"
+}
+
+@test "soft force sync resets tracked files and preserves untracked files" {
+	assert_soft_force_sync -f -s origin main
+}
+
+@test "sync -sf uses the configured upstream without prompting" {
+	assert_soft_force_sync -sf
+}
+
+@test "sync -fs accepts an explicit remote and branch" {
+	assert_soft_force_sync -fs origin main
+}
+
+@test "an unknown flag in a group does not force a sync" {
+	run git sync -sfx origin main </dev/null
+	assert_failure
+
+	run cat tracked.txt
+	assert_output "local change"
 
 	run cat untracked.txt
 	assert_output "keep me"

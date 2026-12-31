@@ -97,6 +97,8 @@
 
 <p>Add this flag to disable interaction.</p>
 
+<p>Combine <code>-s</code> and <code>-f</code> as <code>-sf</code> or <code>-fs</code> to skip confirmation and keep untracked files.</p>
+
 <h2 id="EXAMPLES">EXAMPLES</h2>
 
 <p>Sync local branch with its upstream</p>
@@ -119,6 +121,11 @@
 <pre><code>$ git sync -f
 </code></pre>
 
+<p>Sync with the upstream without prompting and keep untracked files:</p>
+
+<pre><code>$ git sync -sf
+</code></pre>
+
 <h2 id="AUTHOR">AUTHOR</h2>
 
 <p>Written by Takuma Yamaguchi &lt;<a href="mailto:kumon0587@gmail.com" data-bare-link="true">kumon0587@gmail.com</a>&gt;</p>
@@ -133,7 +140,7 @@
 
   <ol class='man-decor man-foot man foot'>
     <li class='tl'></li>
-    <li class='tc'>March 2026</li>
+    <li class='tc'>January 2027</li>
     <li class='tr'>git-sync(1)</li>
   </ol>
 
