@@ -40,13 +40,15 @@ else
     PATTERN='s/^author //p'
 fi
 
-files=$(git diff --name-only "$@")
+files=$(git_extra_mktemp) || exit $?
+trap 'rm -f "$files"' EXIT
+git diff --name-only -z "$@" > "$files"
 status=$?
 if [[ $status -ne 0 ]]; then
     exit "$status"
 fi
 
-for file in $files
+while IFS= read -r -d '' file
 do
     test -n "$DEBUG" && echo "git blame $file"
     # $1 - since $2 - until
@@ -57,7 +59,7 @@ do
     # shellcheck disable=SC2086
     git blame $NOT_WHITESPACE --line-porcelain "${2-@}" -- "$file" 2> /dev/null |
         LC_ALL=C sed -n "$PATTERN" | sort | uniq -c | LC_ALL=C sed 's/^\(.\)/+ \1/' >> "$MERGED_LOG"
-done
+done < "$files"
 
 DEBUG="$DEBUG" awk '
 NR==1 {

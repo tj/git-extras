@@ -43,3 +43,29 @@ setup() {
 	assert_failure
 	assert_output --partial "unknown revision"
 }
+
+@test "reports ownership changes in files with whitespace and literal path characters" {
+	local -a paths=('space name.txt' $'line\nbreak.txt' $'tab\tname.txt' 'literal[bracket].txt' 'é.txt' '-leading.txt' 'back\slash.txt' ' leading.txt' 'trailing.txt ')
+	local path
+	for path in "${paths[@]}"; do
+		printf '%s\n' alice > "$path"
+	done
+	# A glob expansion of literal[bracket].txt would match this unchanged file instead.
+	printf '%s\n' alice > literalb.txt
+	git add -- "${paths[@]}" literalb.txt
+	git commit -m 'Alice files with special names'
+	local before
+	before=$(git rev-parse HEAD)
+
+	for path in "${paths[@]}"; do
+		printf '%s\n' bob >> "$path"
+	done
+	git add -- "${paths[@]}"
+	git commit --author='Bob <bob@example.com>' -m 'Bob updates special names'
+	local after
+	after=$(git rev-parse HEAD)
+
+	run git guilt "$before" "$after"
+	assert_success
+	assert_output "$(printf '%-29s \033[00;32m+++++++++\033[00m' Bob)"
+}
