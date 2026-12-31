@@ -9,10 +9,11 @@ Usage:
   ${command} -h | --help
   ${command} -s | --soft
   ${command} -f | --force
+  ${command} -sf | -fs
 
 Sync local branch with <remote>/<branch>.
 When <remote> and <branch> are not specified on the command line, upstream of local branch will be used by default.
-All changes and untracked files and directories will be removed unless you add -s(--soft).
+Tracked changes will be reset. Use -s (--soft) to skip cleaning untracked files and directories.
 
 Examples:
   Sync with upstream of local branch:
@@ -26,6 +27,9 @@ Examples:
 
   Sync without interaction:
     ${command} -f
+
+  Sync without interaction and keep untracked files:
+    ${command} -sf
 EOS
 }
 
@@ -41,6 +45,10 @@ function main()
         local soft="true"
         ;;
       -f | --force)
+        local force="YES"
+        ;;
+      -sf | -fs)
+        local soft="true"
         local force="YES"
         ;;
       * )

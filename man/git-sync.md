@@ -23,6 +23,7 @@ git-sync(1) -- Sync local branch with remote branch
 
   Add this flag to disable interaction.
 
+  Combine `-s` and `-f` as `-sf` or `-fs` to skip confirmation and keep untracked files.
 
 ## EXAMPLES
 
@@ -41,6 +42,10 @@ git-sync(1) -- Sync local branch with remote branch
   Sync without interaction:
 
     $ git sync -f
+
+  Sync with the upstream without prompting and keep untracked files:
+
+    $ git sync -sf
 
 ## AUTHOR
 
